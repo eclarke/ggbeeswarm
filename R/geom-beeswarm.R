@@ -69,10 +69,20 @@ geom_beeswarm <- function(
   }
 
   if (!method %in% c("swarm", "compactswarm", "hex", "square", "centre", "center")) {
-    stop(sprintf("The method must be one of: swarm, compactswarm, hex, square, center, or centre."))
+    cli::cli_abort(
+      c(
+        "{.arg method} must be one of {.val {c('swarm', 'compactswarm', 'hex', 'square', 'center', 'centre')}}.",
+        "x" = "Got {.val {method}}."
+      )
+    )
   }
   if (!corral %in% c("none", "gutter", "wrap", "random", "omit")) {
-    stop(sprintf("The corral argument must be one of: none, gutter, wrap, random, or omit."))
+    cli::cli_abort(
+      c(
+        "{.arg corral} must be one of {.val {c('none', 'gutter', 'wrap', 'random', 'omit')}}.",
+        "x" = "Got {.val {corral}}."
+      )
+    )
   }
   
   position <- position_beeswarm(

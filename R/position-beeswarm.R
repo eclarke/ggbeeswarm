@@ -392,7 +392,13 @@ get_range <- function(scales) {
   } else if (inherits(scales, "ScaleDiscrete")) {
     out <- length(unique(lim))
   } else {
-    stop("Unknown scale type")
+    cli::cli_abort(
+      c(
+        "Unknown scale type.",
+        "x" = "Expected a {.cls ScaleContinuous} or {.cls ScaleDiscrete} object.",
+        "x" = "Got {.cls {class(scales)[[1]]}}."
+      )
+    )
   }
   
   if (out == 0) out <- 1
