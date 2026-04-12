@@ -122,9 +122,9 @@ offset_beeswarm <- function(
 
     if (any(data$y != y.pos) && !preserve.data.axis) {
       cli::cli_warn(c(
-        "In `position_beeswarm`, method `{method}` discretizes the data axis (a.k.a the continuous or non-grouped axis).",
-        "This may result in changes to the position of the points along that axis, proportional to the value of `cex`.",
-        "To prevent this behavior, set `preserve.data.axis=TRUE`."
+        "Method {.val {method}} discretizes the data axis (the continuous or non-grouped axis).",
+        "i" = "This may result in changes to point positions along that axis, proportional to {.arg cex}.",
+        "i" = "Set {.code preserve.data.axis = TRUE} to prevent this."
       ), .frequency = "once", .frequency_id = "beeswarm_method_data_axis_warn")
     }
     if (!preserve.data.axis) {
@@ -284,7 +284,10 @@ position_beeswarm <- function(
     }
   }
   if (!is.null(orientation) && !(orientation %in% c("x", "y"))) {
-    cli::cli_abort("{.fn orientation} must be 'x', 'y', or NULL.")
+    cli::cli_abort(c(
+      "{.arg orientation} must be {.val x}, {.val y}, or {.val {NULL}}.",
+      "x" = "Got {.val {orientation}}."
+    ))
   }
   if (method == "centre") method <- "center"
   
@@ -323,7 +326,10 @@ PositionBeeswarm <- ggplot2::ggproto(
     } else {
       flipped_aes <- has_flipped_aes(data, group_has_equal = TRUE)
       if (flipped_aes) {
-        cli::cli_inform("Orientation inferred to be along y-axis; override with `position_beeswarm(orientation = 'x')`")
+        cli::cli_inform(c(
+          "i" = "Orientation inferred to be along the y-axis.",
+          "i" = "Override with {.code position_beeswarm(orientation = \"x\")}."
+        ))
       }
     }
     params$flipped_aes <- flipped_aes
@@ -392,7 +398,13 @@ get_range <- function(scales) {
   } else if (inherits(scales, "ScaleDiscrete")) {
     out <- length(unique(lim))
   } else {
-    stop("Unknown scale type")
+    cli::cli_abort(
+      c(
+        "Unknown scale type.",
+        "x" = "Expected a {.cls ScaleContinuous} or {.cls ScaleDiscrete} object.",
+        "x" = "Got {.cls {class(scales)[[1]]}}."
+      )
+    )
   }
   
   if (out == 0) out <- 1
