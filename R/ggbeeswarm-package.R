@@ -1,4 +1,3 @@
-#' @importFrom cli cli_abort
 #' ggbeeswarm extends ggplot2 with violin point/beeswarm plots
 #' 
 #' This package allows plotting of several groups of one dimensional data as a violin point/beeswarm plot in ggplot2 by arranging data points to resemble the underlying distribution. The development version of this package is on <https://github.com/eclarke/ggbeeswarm>.

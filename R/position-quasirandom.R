@@ -47,11 +47,17 @@ position_quasirandom <- function(
   }
   
   if (!method %in% c("quasirandom", "pseudorandom", "smiley", "maxout", "frowney", "minout", "tukey", "tukeyDense")) {
-    cli::cli_abort("{.fn method} must be one of: quasirandom, pseudorandom, smiley, maxout, frowney, minout, tukey, or tukeyDense.")
+    cli::cli_abort(c(
+      "{.arg method} must be one of {.val {c('quasirandom', 'pseudorandom', 'smiley', 'maxout', 'frowney', 'minout', 'tukey', 'tukeyDense')}}.",
+      "x" = "Got {.val {method}}."
+    ))
   }
   
   if (!is.null(orientation) && !(orientation %in% c("x", "y"))) {
-    cli::cli_abort("{.fn orientation} must be 'x', 'y', or NULL.")
+    cli::cli_abort(c(
+      "{.arg orientation} must be {.val x}, {.val y}, or {.val {NULL}}.",
+      "x" = "Got {.val {orientation}}."
+    ))
   }
   
   
@@ -87,7 +93,10 @@ PositionQuasirandom <- ggplot2::ggproto("PositionQuasirandom", Position,
                                           } else {
                                             flipped_aes <- has_flipped_aes(data, group_has_equal = TRUE)
                                             if (flipped_aes) {
-                                              cli::cli_inform("Orientation inferred to be along y-axis; override with `position_quasirandom(orientation = 'x')`")
+                                              cli::cli_inform(c(
+                                                "i" = "Orientation inferred to be along the y-axis.",
+                                                "i" = "Override with {.code position_quasirandom(orientation = \"x\")}."
+                                              ))
                                             }
                                           }
 
@@ -103,10 +112,10 @@ PositionQuasirandom <- ggplot2::ggproto("PositionQuasirandom", Position,
                                             if (!is.null(params$dodge.width)) {
                                               # Warn if dodge.width was set to something besides default
                                               if (params$dodge.width != 0) {
-                                                cli::cli_inform(
-                                                  "Each group consists of only one observation; resetting dodge.width to NULL.",
-                                                  "Disable this message by explicitly setting `dodge.width=NULL`, or by adjusting the group aesthetic."
-                                                )
+                                                cli::cli_inform(c(
+                                                  "Each group consists of only one observation; resetting {.arg dodge.width} to {.val {NULL}}.",
+                                                  "i" = "Set {.code dodge.width = NULL} explicitly, or adjust the group aesthetic to disable this message."
+                                                ))
                                               }
                                               params$dodge.width = NULL
                                             }
