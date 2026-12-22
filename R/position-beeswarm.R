@@ -87,55 +87,64 @@ offset_beeswarm <- function(
     y.size <- yRange / 100
     
     compact <- method == "compactswarm"
-    
-    x.offset <- beeswarm::swarmx(
-      x = rep(0, length(data$y)), 
-      y = data$y,
-      xsize = x.size,
-      ysize = y.size,
-      cex = cex, side = side, priority = priority,
-      fast = fast, compact = compact
-    )$x
+
+    finite <- is.finite(data$y)
+    if (sum(finite) < 2) {
+      x.offset <- ifelse(finite, 0, NA_real_)
+    } else {
+      x.offset <- rep(NA_real_, length(data$y))
+      x.offset[finite] <- beeswarm::swarmx(
+        x = rep(0, sum(finite)),
+        y = data$y[finite],
+        xsize = x.size,
+        ysize = y.size,
+        cex = cex, side = side, priority = priority,
+        fast = fast, compact = compact
+      )$x
+    }
   } else {
     ## NON-SWARM METHODS
-    # Determine point size as per `ggbeeswarm` CRAN version 0.6.0
-    
-    # divisor is a magic number to get a reasonable baseline
-    # better option would be to figure out point size in user coords
-    x.size <- xRange / 100 * cex
-    y.size <- yRange / 100 * cex
-    
-    # Hex method specific step
-    if (method == "hex") y.size <- y.size * sqrt(3) / 2
+    if (!any(is.finite(data$y))) {
+      x.offset <- rep(NA_real_, length(data$y))
+    } else {
+      # Determine point size as per `ggbeeswarm` CRAN version 0.6.0
+      
+      # divisor is a magic number to get a reasonable baseline
+      # better option would be to figure out point size in user coords
+      x.size <- xRange / 100 * cex
+      y.size <- yRange / 100 * cex
+      
+      # Hex method specific step
+      if (method == "hex") y.size <- y.size * sqrt(3) / 2
 
-    # Determine positions along the y axis
-    breaks <- seq(yLim.expand[1], yLim.expand[2] + y.size, by = y.size)
-    
-    mids <- (utils::head(breaks, -1) + utils::tail(breaks, -1)) / 2
+      # Determine positions along the y axis
+      breaks <- seq(yLim.expand[1], yLim.expand[2] + y.size, by = y.size)
+      
+      mids <- (utils::head(breaks, -1) + utils::tail(breaks, -1)) / 2
 
-    # include.lowest = T to account for cases where all y values are the same,
-    # which otherwise would result in NAs. Fixes issue #85.
-    y.index <- sapply(data$y, cut, breaks = breaks, include.lowest=T, labels = FALSE)
-    y.pos <- sapply(y.index, function(a) mids[a])          
-    
-    
+      # include.lowest = T to account for cases where all y values are the same,
+      # which otherwise would result in NAs. Fixes issue #85.
+      y.index <- sapply(data$y, cut, breaks = breaks, include.lowest=T, labels = FALSE)
+      y.pos <- sapply(y.index, function(a) mids[a])          
+      
+      
 
-    if (any(data$y != y.pos) && !preserve.data.axis) {
-      cli::cli_warn(c(
-        "In `position_beeswarm`, method `{method}` discretizes the data axis (a.k.a the continuous or non-grouped axis).",
-        "This may result in changes to the position of the points along that axis, proportional to the value of `cex`.",
-        "To prevent this behavior, set `preserve.data.axis=TRUE`."
-      ), .frequency = "once", .frequency_id = "beeswarm_method_data_axis_warn")
+      if (any(data$y != y.pos, na.rm = TRUE) && !preserve.data.axis) {
+        cli::cli_warn(c(
+          "In `position_beeswarm`, method `{method}` discretizes the data axis (a.k.a the continuous or non-grouped axis).",
+          "This may result in changes to the position of the points along that axis, proportional to the value of `cex`.",
+          "To prevent this behavior, set `preserve.data.axis=TRUE`."
+        ), .frequency = "once", .frequency_id = "beeswarm_method_data_axis_warn")
+      }
+      if (!preserve.data.axis) {
+        data$y <- y.pos
+      }
+
+      # Determine positions along the x axis
+      x.index <- determine_pos(y.index, method, side)
+      
+      x.offset <- x.index * x.size
     }
-    if (!preserve.data.axis) {
-      data$y <- y.pos
-    }
-
-    # Determine positions along the x axis
-    x.index <- determine_pos(y.index, method, side)
-    
-    x.offset <- x.index * x.size
-
   }
   
   ## CORRAL RUNAWAY POINTS
@@ -328,8 +337,13 @@ PositionBeeswarm <- ggplot2::ggproto(
     }
     params$flipped_aes <- flipped_aes
     data <- flip_data(data, params$flipped_aes)
-    # get y range of data and extend it a little
-    params$yLim.expand <- grDevices::extendrange(data$y, f = 0.01)
+    # get finite y range of data and extend it a little
+    y_finite <- data$y[is.finite(data$y)]
+    params$yLim.expand <- if (length(y_finite) > 0) {
+      grDevices::extendrange(y_finite, f = 0.01)
+    } else {
+      c(NA_real_, NA_real_)
+    }
     params
   },
   compute_panel = function(data, params, scales) {
