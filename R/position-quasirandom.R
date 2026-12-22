@@ -124,7 +124,8 @@ PositionQuasirandom <- ggplot2::ggproto("PositionQuasirandom", Position,
                                             data,
                                             na.rm = params$na.rm,
                                             vars = "y",
-                                            name = "position_quasirandom"
+                                            name = "position_quasirandom",
+                                            finite = TRUE
                                           )
                                           flip_data(data, params$flipped_aes)
                                         },
