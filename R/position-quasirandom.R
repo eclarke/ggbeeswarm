@@ -94,10 +94,6 @@ PositionQuasirandom <- ggplot2::ggproto("PositionQuasirandom", Position,
                                           params$flipped_aes <- flipped_aes
                                           data <- flip_data(data, params$flipped_aes)
                                           
-                                          # get the number of points in each x axis group
-                                          # and find the largest group
-                                          params$max_length <- max(data.frame(table(data$x))$Freq)
-                                          
                                           # check that the number of groups < number of data points
                                           if (!anyDuplicated(data$group)) {
                                             if (!is.null(params$dodge.width)) {
@@ -146,6 +142,16 @@ PositionQuasirandom <- ggplot2::ggproto("PositionQuasirandom", Position,
                                           if (is.null(params$width)) {
                                             params$width <- ggplot2::resolution(
                                               data$x, zero = FALSE) * 0.4
+                                          }
+
+                                          # Match the groups used by offset_quasirandom after
+                                          # filtering missing values and dodging within the panel.
+                                          if (params$varwidth) {
+                                            groups <- data$x
+                                            if (!is.null(params$dodge.width)) {
+                                              groups <- interaction(data$group, data$x, drop = TRUE)
+                                            }
+                                            params$max.length <- max(table(groups))
                                           }
 
                                           # split data.frame into list of data.frames
